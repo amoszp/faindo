@@ -1,0 +1,12 @@
+{
+  "name": "faindo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Find your things at home: places at any depth, drawn furniture you can open, objects with photos, owners and loans, and a forgiving search",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test test/server.test.js"
+  }
+}

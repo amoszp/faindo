@@ -1,0 +1,18 @@
+# One container serving the API, the app and the photos.
+# The image is built by .github/workflows/deploy.yml and pulled from GHCR.
+# Usage: docker compose pull && docker compose up -d
+services:
+  faindo:
+    image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER in .env}/faindo:${FAINDO_TAG:-latest}
+    container_name: faindo
+    restart: unless-stopped
+    # Host networking: the accounts service listens on the host's loopback only.
+    network_mode: host
+    environment:
+      - PORT=${FAINDO_PORT:-1116}
+      - ACCOUNTS_URL=${ACCOUNTS_URL:-http://127.0.0.1:4600}
+      - ACCOUNTS_SERVICE_TOKEN=${ACCOUNTS_SERVICE_TOKEN:?set ACCOUNTS_SERVICE_TOKEN in .env}
+      - COOKIE_SECURE=${COOKIE_SECURE:-true}
+    volumes:
+      # Owned by uid 1000 (the image's "node" user): the SQLite database and the photos.
+      - ./data:/data
