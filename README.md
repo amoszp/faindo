@@ -23,17 +23,17 @@ The interface is in Spanish.
 ## Run locally
 
 ```sh
-ACCOUNTS_URL=http://127.0.0.1:4600 ACCOUNTS_SERVICE_TOKEN=... COOKIE_SECURE=false npm start
+ACCOUNTS_URL=http://127.0.0.1:<accounts-port> ACCOUNTS_SERVICE_TOKEN=... COOKIE_SECURE=false npm start
 ```
 
-The server listens on port 1116 by default (`PORT` changes it). Data goes to `./data`, or to `DATA_DIR` if it is set.
+The server listens on port 3000 unless `PORT` says otherwise. Data goes to `./data`, or to `DATA_DIR` if it is set.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `PORT` | `1116` | HTTP port |
+| `PORT` | `3000` | HTTP port |
 | `HOST` | `0.0.0.0` | Interface to listen on |
 | `DATA_DIR` | `./data` | SQLite database and photos |
-| `ACCOUNTS_URL` | `http://127.0.0.1:4600` | Accounts service |
+| `ACCOUNTS_URL` | none (required) | Where the accounts service listens |
 | `ACCOUNTS_SERVICE_TOKEN` | none | Token this app presents to the accounts service |
 | `COOKIE_SECURE` | `true` | Set to `false` only for plain-HTTP local testing |
 
@@ -57,7 +57,7 @@ The tests start the server with a stand-in accounts service. They cover:
 
 On every push to `main`, `.github/workflows/deploy.yml` runs the tests, then builds the image and pushes it to GHCR.
 
-On the server, put `GHCR_OWNER` and `ACCOUNTS_SERVICE_TOKEN` in a `.env` file next to `docker-compose.yml`, then run:
+On the server, put `GHCR_OWNER`, `FAINDO_PORT`, `ACCOUNTS_URL` and `ACCOUNTS_SERVICE_TOKEN` in a `.env` file next to `docker-compose.yml`, then run:
 
 ```sh
 docker compose pull && docker compose up -d
@@ -65,16 +65,3 @@ docker compose pull && docker compose up -d
 
 The container uses host networking so it can reach an accounts service bound to loopback. `./data` must be writable by uid 1000.
 
-## API
-
-Every write needs the header `x-faindo: 1`.
-
-| Method and path | What it does |
-| --- | --- |
-| `POST /api/auth/login`, `POST /api/auth/signup`, `POST /api/auth/logout`, `GET /api/auth/me` | Sign in, sign up, sign out, and get the current user |
-| `GET /api/data` | Returns all of the user's items, grouped by kind |
-| `POST /api/batch` | Applies up to 500 operations at once: `{ops:[{op:'put'\|'del', kind, id, data}]}`, where `kind` is `lugar`, `objeto`, `persona`, `tipo` or `ajuste` |
-| `PUT /api/items/:kind/:id`, `DELETE /api/items/:kind/:id` | Writes or deletes one item |
-| `POST /api/import` | Replaces all of the user's items with a backup (`{items}`) |
-| `POST /api/photos` | Uploads a photo (raw JPEG body) and returns `{id}` |
-| `GET /api/photos/:id`, `DELETE /api/photos/:id` | Gets or deletes a photo |

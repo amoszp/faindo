@@ -14,7 +14,7 @@ import { Store, KINDS, MAX_BATCH, PHOTO_RE } from './store.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(HERE, '..', 'public');
-const PORT = Number(process.env.PORT || 1116);
+const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(HERE, '..', 'data'));
 
